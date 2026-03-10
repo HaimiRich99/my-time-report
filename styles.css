@@ -1,0 +1,420 @@
+:root {
+    /* Color Palette */
+    --bg-main: #f5f5f7;
+    --bg-secondary: #ffffff;
+    --border-color: rgba(0, 0, 0, 0.08);
+    --text-primary: #1d1d1f;
+    --text-secondary: #86868b;
+    
+    /* Activity Colors */
+    --color-default: rgba(0, 0, 0, 0.04); /* Unpainted */
+    --color-work: #3b82f6; /* Blue */
+    --color-sleep: #8b5cf6; /* Purple */
+    --color-exercise: #10b981; /* Green */
+    --color-leisure: #f59e0b; /* Yellow */
+    --color-learning: #f97316; /* Orange */
+    --color-urgent: #ef4444; /* Red */
+
+    /* Typography */
+    --font-main: 'Inter', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    overflow-x: hidden;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 1200px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+}
+
+/* Header & Glassmorphism */
+.glass-header {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
+
+.header-content h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    background: linear-gradient(135deg, #1d1d1f 0%, #86868b 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+}
+
+.header-content p {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+/* Tool/Palette Area */
+.toolbox {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.palette {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.color-swatch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    user-select: none;
+}
+
+.color-swatch:hover {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.color-swatch.active {
+    border-color: rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.swatch-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+}
+
+.swatch-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.swatch-label[contenteditable] {
+    outline: none;
+    border-bottom: 1px dashed transparent;
+    transition: border-color 0.2s;
+}
+
+.swatch-label[contenteditable]:hover,
+.swatch-label[contenteditable]:focus {
+    border-bottom-color: rgba(0, 0, 0, 0.2);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.8rem;
+}
+
+.action-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 0.5rem 1.2rem;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+    background: rgba(0, 0, 0, 0.04);
+}
+
+/* Grid Layout */
+.grid-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 2rem;
+}
+
+.grid-labels-top {
+    display: grid;
+    /* 1 label col + dynamic hour cols */
+    grid-template-columns: 80px repeat(var(--num-cols, 12), 1fr);
+    gap: 4px;
+    padding-bottom: 0.5rem;
+}
+
+.time-label {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    text-align: center;
+    font-weight: 500;
+    user-select: none;
+}
+
+.grid-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.grid-row {
+    display: grid;
+    /* Match label cols */
+    grid-template-columns: 80px repeat(var(--num-cols, 12), 1fr);
+    gap: 4px;
+    align-items: center;
+}
+
+.day-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-align: left;
+    user-select: none;
+}
+
+.grid-square {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background-color: var(--color-default);
+    border-radius: 4px;
+    cursor: crosshair;
+    transition: transform 0.1s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.03);
+}
+
+/* Painting interactions */
+.grid-square:hover {
+    transform: scale(1.1);
+    z-index: 10;
+    filter: brightness(0.95);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.grid-square:active {
+    transform: scale(0.95);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.grid-row {
+    animation: fadeIn 0.4s ease-out forwards;
+    opacity: 0;
+}
+
+/* Staggered animation generated by JS */
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+/* Modal Overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Modal Box */
+.modal {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 400px;
+    padding: 1.5rem;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+    transform: translateY(0);
+    transition: transform 0.3s ease;
+}
+
+.modal-overlay.hidden .modal {
+    transform: translateY(20px);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.modal-header h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close-btn:hover {
+    color: var(--text-primary);
+}
+
+.modal-body textarea {
+    width: 100%;
+    height: 120px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-family: inherit;
+    font-size: 1rem;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.modal-body textarea:focus {
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.modal-footer .hidden {
+    display: none;
+}
+
+/* Modal Buttons */
+.primary-btn {
+    background: #1d1d1f;
+    color: #fff;
+    border: none;
+}
+
+.primary-btn:hover {
+    background: #333;
+    color: #fff;
+}
+
+.danger-btn {
+    background: #fff;
+    color: var(--color-urgent);
+    border: 1px solid var(--color-urgent);
+}
+
+.danger-btn:hover {
+    background: #fef2f2;
+    color: var(--color-urgent);
+    border-color: var(--color-urgent);
+}
+
+/* Note Indicator (Dot) */
+.grid-square.has-note {
+    position: relative;
+}
+
+.grid-square.has-note::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black dot */
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* Change dot color on dark backgrounds if needed, simplest is using white with opacity */
+.grid-square[data-activity="work"].has-note::after,
+.grid-square[data-activity="sleep"].has-note::after,
+.grid-square[data-activity="exercise"].has-note::after,
+.grid-square[data-activity="urgent"].has-note::after {
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+/* Tooltip */
+.tooltip {
+    position: fixed;
+    background: rgba(29, 29, 31, 0.9);
+    color: #fff;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    pointer-events: none;
+    z-index: 1000;
+    white-space: pre-wrap;
+    max-width: 250px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    opacity: 1;
+    transition: opacity 0.2s;
+    transform: translate(-50%, -100%);
+    margin-top: -10px; /* Offset above cursor */
+}
+
+.tooltip.hidden {
+    opacity: 0;
+}
