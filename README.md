@@ -1,83 +1,47 @@
-# 📅 My Time Report
+# My Time Report
 
-**Grid journaling for messy schedules**
+Grid journaling for messy schedules: paint your days hour by hour, tag them with notes, and export the result as JSON.
 
-My Time Report is a simple, lightweight web app designed to help users track their daily activities using a grid‑style journaling approach. It focuses on clarity, minimalism, and flexibility — perfect for people with nonlinear schedules who prefer visual time‑blocking over traditional planners.
+**Live demo:** https://haimirich99.github.io/my-time-report/
 
-***
+![Screenshot](docs/screenshot.png)
 
-## 🚀 Features
+## Features
 
-*   **Interactive time grid**  
-    Log activities visually through a clean, grid‑based UI.
+- Two-week grid: one row per day (from 10 days ago to 3 days ahead, newest on top), one column per hour from 08:00 to 20:00
+- Paint cells by click-and-drag with a color palette (work, break, transport, learning, urgent, other) plus an eraser
+- Rename any category by clicking its label, which is editable in place
+- Right-click a cell to attach a note. Cells with notes are marked and show the note on hover
+- Export everything (labels, grid, notes) as a JSON file. "Clear All" resets the grid
+- On first use the grid starts filled with "work", so you only paint the exceptions
 
-*   **Lightweight & fast**  
-    Built entirely with HTML, CSS, and vanilla JavaScript — no dependencies.
+## How it works
 
-*   **Fully client‑side**  
-    No backend required. Your data stays in your browser.
+- **State model.** Each cell has a stable key `YYYY-MM-DD-h{hour}`, so the grid is a sparse map from cell key to category, stored in `localStorage` together with the label and note maps. Because the grid is rebuilt around today's date on every load, it moves forward day by day and existing entries stay in storage.
+- **Painting.** `mousedown` starts a stroke and `mouseover` paints while the button is held. State is written to `localStorage` once, on `mouseup` (or when the pointer leaves the window), not on every cell.
+- **Styling.** Categories map to CSS custom properties (`--color-work`, ...), and the number of columns is a CSS variable set from JS, so changing the hour range is a one-line edit.
+- No backend and no account: data never leaves the browser unless you export it.
 
-*   **Simple & customizable**  
-    Easy to adapt the styling or logic for your personal workflow.
+## Run locally
 
-***
+No build step. Open `index.html` in a browser, or:
 
-## 🗂️ Project Structure
+```bash
+git clone https://github.com/HaimiRich99/my-time-report.git
+cd my-time-report
+python -m http.server 8000
+```
 
-    my-time-report/
-    │
-    ├── index.html      # Main web app interface
-    ├── styles.css      # UI styling and color grid layout
-    └── app.js          # Core logic for the time‑tracking grid
+## Stack
 
-***
+Vanilla HTML, CSS and JavaScript. Hosted on GitHub Pages.
 
-## 📦 Technologies Used
+## Next steps
 
-*   **HTML5** for the layout
-*   **CSS3** for styling and grid layout
-*   **JavaScript (vanilla)** for interactions
+- Touch support (pointer events) for painting on phones and tablets
+- Import from the exported JSON, and weekly totals per category
+- Configurable day range and working hours
 
-***
+## License
 
-## 🛠️ Setup & Usage
-
-1.  Clone or download the repository:
-    ```bash
-    git clone https://github.com/HaimiRich99/my-time-report
-    ```
-2.  Open `index.html` in any browser.
-3.  Start filling your daily grid — no installation required.
-
-***
-
-## 🌐 Deployment
-
-This project includes a **GitHub Pages deployment**, allowing the app to run directly in the browser without a server.  
-If you fork the repo, you can enable Pages in your repository settings.
-
-***
-
-## 🤝 Contributing
-
-Contributions are welcome!  
-Feel free to open issues or submit pull requests for:
-
-*   New layout ideas
-*   Additional color schemes
-*   Improvements to the grid logic
-*   Accessibility enhancements
-
-***
-
-## 📄 License
-
-Add your license information here (e.g., MIT, Apache 2.0).  
-If you haven’t chosen one yet, consider adding a license to clarify usage rights.
-
-***
-
-## 👤 Author
-
-**HaimiRich99**  
-Main contributor and creator of the project.
+MIT (see `LICENSE`).

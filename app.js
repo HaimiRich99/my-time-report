@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. Generate Grid
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+    const isFreshLoad = Object.keys(savedState).length === 0;
 
     for (let d = -3; d <= 10; d++) {
         // currentDate is d days before today
@@ -110,18 +111,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 square.classList.add('has-note');
             }
 
-            // By default user asked: "By default squares are blue (work)"
-            // So if NOT saved, we initially set them all to "work"
-            // Wait, the user said "By default squares are blue (work)". Let's initialize empty state with 'work'.
-            if (!savedState[squareId] && Object.keys(savedState).length === 0) {
-                // First time load: fill with work
+            // On a fresh load (nothing saved yet) every square starts as "work";
+            // after that, unsaved squares stay unpainted.
+            if (isFreshLoad && !savedState[squareId]) {
                 square.dataset.activity = 'work';
                 square.style.backgroundColor = `var(--color-work)`;
                 savedState[squareId] = 'work';
-            } else if (!savedState[squareId]) {
-                // For cleared grids, we might still want default behavior if we clear them or they are just empty
-                // But let's just use the transparent default if there's no state, unless it's a completely fresh load. 
-                // Actually, let's keep it strictly 'work' on fresh load according to prompt.
             }
 
 
@@ -220,8 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const tempState = {}; // clear internal state
             const squares = document.querySelectorAll('.grid-square');
             squares.forEach(sq => {
-                // What to clear TO? Empty? Or default Work?
-                // Let's clear to default transparent color (color-default) which is "unpainted"
+                // Clear to the unpainted default colour
                 sq.removeAttribute('data-activity');
                 sq.style.backgroundColor = 'var(--color-default)';
 
